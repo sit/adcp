@@ -1,5 +1,78 @@
 # Changelog
 
+## 2.6.0
+
+### Minor Changes
+
+- f654447: Redesign industry news alerts for better engagement
+
+  **Paced single-article posting (replaces daily digest)**
+
+  - Quality 5 articles post immediately
+  - Quality 4 articles post only if channel has been quiet for 3+ hours
+  - Quality < 4 articles are ignored (not relevant enough for Slack or website)
+  - One article at a time to encourage discussion
+
+  **Community article amplification**
+
+  - When someone shares an article link in a managed channel, Addie reacts with :eyes:
+  - Article gets queued for processing through content pipeline
+  - After processing, Addie replies with her take to acknowledge the share
+  - Community shares appear on the website alongside RSS content
+
+  **Removed daily digest**
+
+  - No more batch digests - organic paced flow instead
+  - Each article gets its own post with Addie's spicy take
+
+### Patch Changes
+
+- e8e3099: Fix DM response posting as thread instead of regular message
+- e183893: Link email contacts to organizations when domains are added, and show email activities on org detail pages via join
+- 87937ee: Fix first DM to Addie not getting a response
+- 82b2396: Add role-aware dynamic suggestions for Addie
+
+  - Admin users now see admin-specific suggestions (pending invoices, company lookup, prospect pipeline)
+  - Deprecate AAO bot slash commands - Addie now uses get_account_link tool for direct sign-in links
+  - Extract buildDynamicSuggestedPrompts to shared module to reduce code duplication
+
+- 270e348: Make user names clickable in admin users list to open context modal
+- b686c18: Enable Addie chat for all users in main navigation
+
+  - Remove admin-only restriction on "Ask Addie" link in nav.js
+  - Add membership tier guidance to Addie's system prompt to prevent hallucinating tier names like "silver" or "gold"
+  - Addie now always uses find_membership_products tool for current pricing
+
+- 97aaf59: Add scheduled job to compute user engagement scores
+
+  User engagement scores were always showing as 0 because the scoring functions existed in the database but were never called. Added a periodic job that runs hourly to update stale user and organization engagement scores.
+
+- 5d0ce75: Add explicit type definition to error.json details property
+
+  The `details` property in core/error.json now explicitly declares `"type": "object"` and `"additionalProperties": true`, consistent with other error details definitions in the codebase. This addresses issue #343 where the data type was unspecified.
+
+- b1bb19c: Fix Addie not including GitHub issue link in response when using draft_github_issue tool.
+
+  Updated the GitHub Issue Drafting rule in the database to emphasize that tool outputs are invisible to users. The rule now explicitly instructs Addie to copy the full tool output (including the GitHub link) into her response text, rather than saying "see the link above" which doesn't work since users cannot see tool outputs.
+
+- 03d87e7: Fix broken links in README.md and add link checking to CI
+- f07affa: Remove AAO bot dependency; use Addie bot for all Slack operations
+
+  - Consolidate to single Slack bot (Addie) instead of dual-bot setup
+  - ADDIE_BOT_TOKEN is now primary, with SLACK_BOT_TOKEN fallback for migration
+  - Remove useAddieToken parameter from sendChannelMessage and getThreadReplies
+  - Remove getSlackUserWithAddieToken helper function
+  - Update all callers to use simplified API
+
+- a3fd002: Fix navigation login state and improve user activity stats
+
+  - Fix navigation showing "Log in/Sign up" when user is authenticated by adding session refresh to `getUserFromRequest()`
+  - Hide "0 Messages" and "0 Active Days" stats when there's no activity
+  - Include web chat messages in user stats alongside Slack activity by querying `addie_threads` table
+
+- 3c0ad7a: Add missing database migrations for email feeds and RSS processing
+- 325ece1: Add enforcement and admin tools for personal vs team accounts
+
 ## 2.5.1
 
 ### Patch Changes
